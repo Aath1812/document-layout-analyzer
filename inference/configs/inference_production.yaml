@@ -1,0 +1,16 @@
+# Serving defaults (mirrored by DLA_* environment variables, see .env.example).
+engine: yolo                  # YOLOv8-seg (Mask R-CNN: future work, docs/future-mask-rcnn.md)
+confidence_threshold: 0.35    # also the mIoU evaluation threshold
+nms_iou: 0.5
+class_gain:                   # weak-class fix (docs/evaluation.md), DLA_YOLO_CLASS_GAIN
+  # read from the weights manifest ("classGain"); DLA_YOLO_CLASS_GAIN overrides
+yolo_imgsz: 640
+pdf_render_dpi: 200
+max_pages: 100
+max_upload_mb: 50
+ocr:
+  engine: rapidocr (PaddleOCR PP-OCRv4 on ONNX Runtime)
+  mode: page                  # page (anchored to regions) | region (strict crops)
+  min_confidence: 0.5
+evaluation_gate:
+  mIoU: 0.75                  # OBJ-002; scripts/verify_weights.py blocks a deploy below this

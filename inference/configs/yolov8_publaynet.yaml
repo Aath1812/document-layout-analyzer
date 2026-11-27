@@ -1,0 +1,12 @@
+# YOLOv8-seg fine-tuning on PubLayNet (the Colab notebook's settings; used by train_yolo.py defaults).
+model: yolov8n-seg.pt         # yolov8s-seg.pt for higher accuracy
+epochs: 40
+imgsz: 640
+batch: 8
+fliplr: 0.0                   # no flips/rotations: they break reading layout
+flipud: 0.0
+degrees: 0.0
+mosaic: 0.5
+names: {0: text, 1: title, 2: list, 3: table, 4: figure}
+# Achieved (Colab T4, 40 epochs, 0.575 h): mask mAP50 0.964 on the notebook's split;
+# official PubLayNet val shard 0 (1,406 pages): mIoU 0.807, mask AP 0.702 / AP50 0.857 / AP75 0.745.
