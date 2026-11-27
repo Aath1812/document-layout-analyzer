@@ -1,0 +1,27 @@
+# --- API ---------------------------------------------------------------------
+fastapi>=0.115,<1
+uvicorn[standard]>=0.30
+python-multipart>=0.0.9
+pydantic>=2.7
+pydantic-settings>=2.3
+email-validator>=2.1
+pyjwt>=2.8
+bcrypt>=4.1
+prometheus-client>=0.20
+
+# --- persistence -------------------------------------------------------------
+sqlalchemy>=2.0.30
+alembic>=1.13
+psycopg[binary]>=3.1
+boto3>=1.34
+
+# --- documents / imaging -----------------------------------------------------
+pymupdf>=1.24
+opencv-python-headless>=4.9
+numpy>=1.26
+pillow>=10.3
+
+# --- ML (torch is installed separately in the Dockerfile: CPU or CUDA wheel) ---
+ultralytics>=8.3
+rapidocr>=2.0
+onnxruntime>=1.18
