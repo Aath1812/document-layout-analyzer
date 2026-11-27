@@ -1,5 +1,8 @@
 # Document Layout Analyzer
 
+[![CI](https://github.com/Aath1812/document-layout-analyzer/actions/workflows/ci.yml/badge.svg)](https://github.com/Aath1812/document-layout-analyzer/actions/workflows/ci.yml)
+**Live demo:** https://64-176-145-121.sslip.io
+
 End-to-end Document AI platform: **layout segmentation → region-anchored OCR → sensitive-information
 detection → masking/redaction**, for legal/enterprise documents and Indian government IDs
 (Aadhaar, PAN, Passport, Voter ID, Driving Licence).
@@ -104,7 +107,7 @@ Analyze options: `engine` (`yolo`), `confidence`, `ocr`, `ocrMode`
 * Uploads are validated by magic bytes (not extension), size and page count; containers run as
   non-root UID 10001 with read-only root filesystems.
 
-## Tests and quality gates (run locally — GitHub CI is future work, ADR-006)
+## Tests and quality gates (`make check` locally; GitHub Actions CI on every push and PR, ADR-006)
 ```bash
 make check                                 # all of the below in one go
 cd backend && pytest                       # unit (checksums, PII, class gain, reading order, redaction, IoU/mIoU/AP) + API
@@ -115,5 +118,4 @@ python tests/performance/bench_api.py --base http://localhost:8080 --password <a
 ```
 
 See `docs/architecture.md` (design and spec mapping), `docs/evaluation.md` (metrics protocol and results),
-`docs/adrs.md` (ADR-001…006, incl. why YOLOv8-seg), `docs/future-mask-rcnn.md` (planned Mask R-CNN engine and the
-GitHub integration after it), `docs/operations.md` (monitoring, backups, incidents) and `deploy/README.md` (Vultr).
+`docs/adrs.md` (ADR-001…006, incl. why YOLOv8-seg), `docs/future-mask-rcnn.md` (planned Mask R-CNN engine), `docs/operations.md` (monitoring, backups, incidents) and `deploy/README.md` (Vultr).

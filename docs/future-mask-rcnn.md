@@ -3,8 +3,8 @@
 **Status: planned. No Mask R-CNN code is in the codebase.**
 Today the platform serves one layout engine, **YOLOv8-seg** (`engine=yolo`). This document is the full
 architectural plan for adding Mask R-CNN later, and the guide for whoever builds it. It lists the design, the
-acceptance gates, the integration points in the current code and the order of work. GitHub integration (repository,
-CI/CD) comes **after** this work is finished. It is the last phase below.
+acceptance gates, the integration points in the current code and the order of work. The repository and a first CI
+workflow already exist (published early at the owner's request). Phase M5 below completes the CI/CD work.
 
 ---
 
@@ -138,9 +138,9 @@ viewer can show which engine said what. An ensemble run records both model versi
 | **M2 Engine** | `MaskRCNNLayoutEngine`, registry, config, API literal, §9.1 adapter, unit tests | `engine=maskrcnn` works end to end in the UI. All tests pass. |
 | **M3 Ensemble** | Fusion engine, calibration of the fusion weights on val shard 1, inspector "fusion" row | The ensemble mIoU and `list` IoU are measured and documented in `docs/evaluation.md` |
 | **M4 Worker image & deploy** | Detectron2 in `inference/Dockerfile.gpu`, weights shipped by `deploy/vultr/deploy.sh` | `docker compose up` serves all three engines. Latency gate met on GPU. |
-| **M5 GitHub integration** | Repository, a CI workflow (lint, Bandit, tests, frontend build, image build, image scan, `verify_weights` gate, staging smoke test), branch protection, PR template, `CONTRIBUTING.md` | Every merge to `main` goes through CI. The weights gate blocks a weaker model. |
+| **M5 GitHub integration** | Done early: repository and CI workflow (lint, Bandit, tests, frontend build, image build, image scan). Remaining: `verify_weights` gate in CI, staging smoke test, branch protection, PR template, `CONTRIBUTING.md` | Every merge to `main` goes through CI. The weights gate blocks a weaker model. |
 
-Until M5, all quality gates run locally with `make check`.
+Until M5 is complete, the weights gate runs locally with `make check`; everything else also runs in GitHub Actions.
 
 ## 9. Contribution guide (for M1–M4)
 

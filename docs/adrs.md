@@ -1,8 +1,8 @@
 # Architecture Decision Records (spec §20)
 
 ADR-001, ADR-003 and ADR-004 are carried over from the specification unchanged. ADR-005 records the
-production layout model, ADR-002 is deferred to future work, and ADR-006 records how quality gates run until
-GitHub is integrated.
+production layout model, ADR-002 is deferred to future work, and ADR-006 records how quality gates run
+locally and in GitHub Actions.
 
 ## ADR-001: Unified Python backend with FastAPI
 **Decision.** Use FastAPI instead of a separate Node.js gateway in front of a Python ML service.
@@ -45,9 +45,11 @@ target (§5.3). Training took 0.58 h on one T4.
 * Every inference run still records an immutable model version, with SHA-256 and `model_id` (OBJ-006).
 * `list` is the weakest class because it is rare in PubLayNet. Class-score calibration (gain 1.6) lifts its IoU from 0.576 to 0.618 and mIoU to 0.816 (`docs/evaluation.md`).
 
-## ADR-006: Local quality gates until GitHub integration
-**Context.** The project has no GitHub repository yet. GitHub, with its CI/CD workflow, is integrated only after
-the Mask R-CNN work is finished (`docs/future-mask-rcnn.md`, phase M5).
+## ADR-006: Quality gates locally and in GitHub Actions
+**Context.** The code is hosted at https://github.com/Aath1812/document-layout-analyzer (published 2026-11-27,
+ahead of the Mask R-CNN work at the owner's request). Trained weights are not stored in the repository.
 **Decision.** Every quality gate of spec §13 runs locally with `make check`: Ruff, Black, Bandit, the backend
 tests, frontend lint and build, and `scripts/verify_weights.py --gate 0.75`. Run it before every deploy.
-**Status.** Implemented (`Makefile`).
+GitHub Actions (`.github/workflows/ci.yml`) runs the same gates on every push and pull request, except the
+weights gate, then builds the backend and frontend images and scans them with Trivy (report only).
+**Status.** Implemented (`Makefile`, `.github/workflows/ci.yml`).
