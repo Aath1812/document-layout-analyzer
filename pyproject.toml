@@ -1,0 +1,31 @@
+# Tooling configuration (spec §13 quality gates, run locally with `make check`: Ruff, Black, Bandit, PyTest). Runtime deps live in backend/requirements*.txt.
+[tool.black]
+line-length = 120
+target-version = ["py311"]
+extend-exclude = '(.venv|node_modules|frontend|notebooks)'
+
+[tool.ruff]
+line-length = 120
+target-version = "py311"
+extend-exclude = ["notebooks", "frontend"]
+
+[tool.ruff.lint]
+select = ["E", "F", "W", "B", "I", "UP", "S"]
+ignore = [
+  "E501",  # Black owns line length
+  "B008",  # FastAPI Depends() defaults
+  "B905",  # zip(strict=) — lengths are equal by construction
+  "S101",  # asserts in tests / internal invariants
+  "S311",  # random used for dataset splits, not security
+  "S603", "S607",  # subprocess in dev scripts
+  "UP007", "UP045",
+]
+
+[tool.ruff.lint.per-file-ignores]
+"backend/tests/**" = ["S", "B", "E", "I"]
+"scripts/**" = ["S"]
+"inference/app/training/**" = ["S"]
+
+[tool.bandit]
+exclude_dirs = ["backend/tests", "notebooks", "frontend", ".venv"]
+skips = ["B101"]

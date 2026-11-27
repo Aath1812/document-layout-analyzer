@@ -51,3 +51,16 @@ htmlcov/
 # Temporary
 tmp/
 temp/
+
+# Project outputs
+runs/
+data/*
+!data/README.md
+samples/out_*
+models/weights/*
+!models/weights/.gitkeep
+frontend/tsconfig.tsbuildinfo
+
+# Deployment secrets
+.vultr-api-key
+deploy/vultr/.env.production

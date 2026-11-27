@@ -1,0 +1,8 @@
+# Normalise line endings: the stack runs on Linux (bash, Docker, Caddy, nginx).
+* text=auto eol=lf
+*.png binary
+*.jpg binary
+*.pdf binary
+*.pt binary
+*.pth binary
+*.parquet binary

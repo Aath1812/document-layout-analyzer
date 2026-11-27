@@ -1,0 +1,115 @@
+# Full stack: PostgreSQL + S3 object store (RustFS) + FastAPI + inference worker + React UI (nginx).
+#   cp .env.example .env   (set secrets)
+#   docker compose up -d --build
+#   UI: http://localhost:8080   API docs: http://localhost:8080/api/docs
+#
+# GPU worker:          docker compose -f docker-compose.yml -f docker-compose.gpu.yml up -d --build
+# Public server (TLS): docker compose -f docker-compose.yml -f deploy/docker-compose.prod.yml up -d   (deploy/README.md)
+#
+# Networks (spec §11): `internal` has no route to the internet. PostgreSQL, the object store and the inference
+# worker (which renders/parses untrusted uploads) live only there, so preprocessing runs without network egress.
+
+x-backend-env: &backend-env
+  DLA_ENVIRONMENT: ${DLA_ENVIRONMENT:-production}
+  DLA_LOG_LEVEL: ${DLA_LOG_LEVEL:-INFO}
+  DLA_DATABASE_URL: postgresql+psycopg://${POSTGRES_USER:-dla}:${POSTGRES_PASSWORD:-dla-dev-password}@postgres:5432/${POSTGRES_DB:-dla}
+  DLA_STORAGE_BACKEND: s3
+  DLA_S3_ENDPOINT_URL: ${DLA_S3_ENDPOINT_URL:-http://s3:9000}
+  DLA_S3_ACCESS_KEY: ${MINIO_ROOT_USER:-dla-minio}
+  DLA_S3_SECRET_KEY: ${MINIO_ROOT_PASSWORD:-dla-minio-secret}
+  DLA_S3_BUCKET: ${DLA_S3_BUCKET:-dla-documents}
+  DLA_JWT_SECRET: ${DLA_JWT_SECRET:?set DLA_JWT_SECRET in .env}
+  DLA_BOOTSTRAP_ADMIN_EMAIL: ${DLA_BOOTSTRAP_ADMIN_EMAIL:-admin@dla.local}
+  DLA_BOOTSTRAP_ADMIN_PASSWORD: ${DLA_BOOTSTRAP_ADMIN_PASSWORD:?set DLA_BOOTSTRAP_ADMIN_PASSWORD in .env}
+  DLA_AUTH_ENABLED: ${DLA_AUTH_ENABLED:-true}
+  DLA_CORS_ORIGINS: '["${DLA_PUBLIC_URL:-http://localhost:8080}"]'
+  DLA_YOLO_WEIGHTS: ${DLA_YOLO_WEIGHTS:-yolov8_publaynet_seg.pt}
+  DLA_DEVICE: ${DLA_DEVICE:-auto}
+
+services:
+  postgres:
+    image: postgres:16-alpine
+    restart: unless-stopped
+    environment:
+      POSTGRES_USER: ${POSTGRES_USER:-dla}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:-dla-dev-password}
+      POSTGRES_DB: ${POSTGRES_DB:-dla}
+    volumes: [pgdata:/var/lib/postgresql/data]
+    networks: [internal]
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U ${POSTGRES_USER:-dla} -d ${POSTGRES_DB:-dla}"]
+      interval: 5s
+      timeout: 3s
+      retries: 20
+
+  # S3-compatible object store. MinIO stopped publishing free container images in 2025, so the stack
+  # uses RustFS (Apache-2.0, MinIO-compatible S3 API). Any S3 endpoint works: set DLA_S3_ENDPOINT_URL
+  # (empty = AWS S3) and credentials to use managed storage instead.
+  s3:
+    image: rustfs/rustfs@sha256:ee717072290bec9b11abfc0365f8310b00df1cd9b3639943edae47bdef05044a
+    restart: unless-stopped
+    environment:
+      RUSTFS_ACCESS_KEY: ${MINIO_ROOT_USER:-dla-minio}
+      RUSTFS_SECRET_KEY: ${MINIO_ROOT_PASSWORD:-dla-minio-secret}
+      RUSTFS_ADDRESS: ":9000"
+      RUSTFS_CONSOLE_ENABLE: "true"
+      RUSTFS_VOLUMES: /data
+    volumes: [s3data:/data]
+    networks: [internal]
+
+  api:
+    build: { context: ., dockerfile: backend/Dockerfile }
+    image: dla-backend:latest
+    restart: unless-stopped
+    environment:
+      <<: *backend-env
+      DLA_RUN_WORKER_IN_PROCESS: "false"
+    volumes: ["./models/weights:/app/models/weights:ro"]
+    depends_on:
+      postgres: { condition: service_healthy }
+      s3: { condition: service_started }
+    networks: [internal, edge]
+    ports: ["127.0.0.1:8000:8000"]  # direct API access from the host only; public traffic goes through nginx
+    read_only: true
+    tmpfs: [/tmp]
+    security_opt: ["no-new-privileges:true"]
+
+  # Inference worker (inference/Dockerfile.gpu): YOLOv8-seg + OCR.
+  worker:
+    build:
+      context: .
+      dockerfile: inference/Dockerfile.gpu
+      args: { TORCH_VARIANT: "${DLA_TORCH_VARIANT:-cpu}" }
+    image: dla-worker:latest
+    restart: unless-stopped
+    environment:
+      <<: *backend-env
+      HOME: /tmp
+    volumes: ["./models/weights:/app/models/weights:ro"]
+    networks: [internal]  # no internet egress
+    depends_on:
+      api: { condition: service_healthy }
+    read_only: true
+    tmpfs: [/tmp]
+    security_opt: ["no-new-privileges:true"]
+    deploy:
+      replicas: ${DLA_WORKER_REPLICAS:-1}
+
+  frontend:
+    build: { context: ./frontend }
+    restart: unless-stopped
+    ports: ["${DLA_HTTP_PORT:-8080}:8080"]
+    depends_on: [api]
+    networks: [edge]
+    read_only: true
+    tmpfs: [/tmp, /var/cache/nginx]
+    security_opt: ["no-new-privileges:true"]
+
+networks:
+  edge: {}
+  internal:
+    internal: true
+
+volumes:
+  pgdata:
+  s3data:

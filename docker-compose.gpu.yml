@@ -1,0 +1,18 @@
+# Override: CUDA torch in the inference worker and give it the GPU (needs the NVIDIA container toolkit).
+#   docker compose -f docker-compose.yml -f docker-compose.gpu.yml up -d --build
+services:
+  worker:
+    image: dla-worker-gpu:latest
+    build:
+      context: .
+      dockerfile: inference/Dockerfile.gpu
+      args: { TORCH_VARIANT: cu121 }
+    environment:
+      DLA_DEVICE: cuda:0
+    deploy:
+      resources:
+        reservations:
+          devices:
+            - driver: nvidia
+              count: 1
+              capabilities: [gpu]
