@@ -1,0 +1,102 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+@layer base {
+  html {
+    -webkit-font-smoothing: antialiased;
+    -moz-osx-font-smoothing: grayscale;
+  }
+  body {
+    @apply bg-slate-50 text-slate-800;
+    background-image: radial-gradient(1200px 400px at 50% -120px, rgb(99 102 241 / 0.07), transparent);
+    background-attachment: fixed;
+  }
+  /* native checkboxes, radios and range sliders pick up the brand colour */
+  input[type="checkbox"],
+  input[type="radio"],
+  input[type="range"] {
+    accent-color: theme("colors.brand.600");
+  }
+  input[type="checkbox"],
+  input[type="radio"] {
+    @apply h-4 w-4 cursor-pointer;
+  }
+  :focus-visible {
+    @apply outline-none ring-2 ring-brand-400 ring-offset-1;
+  }
+  ::selection {
+    @apply bg-brand-100 text-brand-900;
+  }
+  /* slim scrollbars inside panels */
+  * {
+    scrollbar-width: thin;
+    scrollbar-color: theme("colors.slate.300") transparent;
+  }
+}
+
+@layer components {
+  .card {
+    @apply rounded-2xl border border-slate-200/80 bg-white shadow-soft;
+  }
+  .card-hover {
+    @apply transition duration-200 hover:-translate-y-0.5 hover:shadow-lift;
+  }
+  .btn {
+    @apply inline-flex items-center justify-center gap-2 rounded-lg px-3.5 py-2 text-sm font-medium transition
+      duration-150 active:scale-[0.98] disabled:cursor-not-allowed disabled:opacity-50 disabled:active:scale-100;
+  }
+  .btn-primary {
+    @apply btn bg-gradient-to-b from-brand-500 to-brand-600 text-white shadow-sm shadow-brand-600/30
+      hover:from-brand-600 hover:to-brand-700;
+  }
+  .btn-secondary {
+    @apply btn border border-slate-200 bg-white text-slate-700 shadow-sm hover:border-slate-300 hover:bg-slate-50;
+  }
+  .btn-danger {
+    @apply btn border border-red-200 bg-white text-red-600 hover:bg-red-50;
+  }
+  .btn-ghost {
+    @apply btn px-2.5 text-slate-600 hover:bg-slate-100 hover:text-slate-900;
+  }
+  .input {
+    @apply w-full rounded-lg border border-slate-200 bg-white px-3 py-2 text-sm text-slate-900 shadow-sm outline-none
+      transition placeholder:text-slate-400 focus:border-brand-400 focus:ring-4 focus:ring-brand-100;
+  }
+  .label {
+    @apply mb-1 block text-xs font-semibold uppercase tracking-wide text-slate-500;
+  }
+  .chip {
+    @apply inline-flex items-center gap-1 rounded-full px-2 py-0.5 text-xs font-medium;
+  }
+  /* page + section headings */
+  .page-title {
+    @apply text-xl font-semibold tracking-tight text-slate-900;
+  }
+  .page-subtitle {
+    @apply mt-0.5 text-sm text-slate-500;
+  }
+  .section-title {
+    @apply font-semibold tracking-tight text-slate-900;
+  }
+  /* segmented control (Original | Redacted, etc.) */
+  .segmented {
+    @apply inline-flex rounded-lg bg-slate-100 p-0.5 text-sm;
+  }
+  .segmented > button {
+    @apply rounded-md px-3 py-1 font-medium capitalize text-slate-600 transition hover:text-slate-900;
+  }
+  .segmented > button[aria-pressed="true"] {
+    @apply bg-white text-slate-900 shadow-sm;
+  }
+  .icon-btn {
+    @apply inline-flex h-8 w-8 items-center justify-center rounded-lg border border-slate-200 bg-white text-slate-600
+      shadow-sm transition hover:bg-slate-50 hover:text-slate-900 disabled:cursor-not-allowed disabled:opacity-40;
+  }
+  .table-head {
+    @apply bg-slate-50/80 text-left text-[11px] font-semibold uppercase tracking-wider text-slate-500;
+  }
+  .row-hover {
+    @apply transition-colors hover:bg-brand-50/40;
+  }
+}
