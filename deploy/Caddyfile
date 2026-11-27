@@ -1,0 +1,15 @@
+# Automatic HTTPS (Let's Encrypt / ZeroSSL) for DLA_DOMAIN — a real domain, or <server-ip>.sslip.io.
+{$DLA_DOMAIN} {
+	encode zstd gzip
+	header {
+		Strict-Transport-Security "max-age=31536000; includeSubDomains"
+		-Server
+	}
+	reverse_proxy frontend:8080 {
+		header_up X-Forwarded-Proto {scheme}
+	}
+	log {
+		output stdout
+		format json
+	}
+}

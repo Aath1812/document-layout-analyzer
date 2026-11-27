@@ -1,0 +1,31 @@
+# Public-server overlay (spec §15: reverse proxy -> React UI host + FastAPI pool; PostgreSQL; S3; worker pool).
+#   docker compose -f docker-compose.yml -f deploy/docker-compose.prod.yml up -d --build
+# Caddy terminates TLS (automatic Let's Encrypt certificates for DLA_DOMAIN) and is the only public listener.
+services:
+  caddy:
+    image: caddy:2.8.4-alpine
+    restart: unless-stopped
+    ports: ["80:80", "443:443", "443:443/udp"]
+    environment:
+      DLA_DOMAIN: ${DLA_DOMAIN:?set DLA_DOMAIN in .env}
+    volumes:
+      - ./deploy/Caddyfile:/etc/caddy/Caddyfile:ro
+      - caddy_data:/data
+      - caddy_config:/config
+    depends_on: [frontend]
+    networks: [edge]
+
+  frontend:
+    ports: !reset []   # only reachable through Caddy
+
+  api:
+    environment:
+      DLA_ENVIRONMENT: production
+
+  worker:
+    environment:
+      DLA_ENVIRONMENT: production
+
+volumes:
+  caddy_data:
+  caddy_config:
