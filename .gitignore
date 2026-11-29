@@ -64,3 +64,6 @@ frontend/tsconfig.tsbuildinfo
 # Deployment secrets
 .vultr-api-key
 deploy/vultr/.env.production
+
+# Generated presentation decks are kept local only
+docs/presentation/*.pptx
